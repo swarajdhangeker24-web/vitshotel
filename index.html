@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>StayDesk Reservations SaaS</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js" defer></script>
+    <script src="./app.js" defer></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Primary navigation">
+        <div class="brand">
+          <span class="brand-mark">SD</span>
+          <div>
+            <strong>StayDesk</strong>
+            <span>Reservation SaaS</span>
+          </div>
+        </div>
+
+        <nav class="nav-list">
+          <button class="nav-item active" data-target="dashboard" type="button"><i data-lucide="layout-dashboard"></i><span>Dashboard</span></button>
+          <button class="nav-item" data-target="reservations" type="button"><i data-lucide="calendar-check"></i><span>Reservations</span></button>
+          <button class="nav-item" data-target="rooms" type="button"><i data-lucide="bed-double"></i><span>Rooms</span></button>
+          <button class="nav-item" data-target="notifications" type="button"><i data-lucide="mail-check"></i><span>Email</span></button>
+          <button class="nav-item" data-target="settings" type="button"><i data-lucide="settings-2"></i><span>Settings</span></button>
+        </nav>
+
+        <div class="shift-card">
+          <p class="eyebrow">Launch status</p>
+          <strong id="propertyNameSide">VITS Hotels</strong>
+          <span id="propertyEmailSide">reservations@vitshotels.com</span>
+          <div class="meter-copy">
+            <span>Room occupancy</span>
+            <strong><span id="occupancyValue">0</span>%</strong>
+          </div>
+          <div class="meter-track" aria-hidden="true"><span id="occupancyMeter"></span></div>
+          <button class="secondary-button" type="button" id="resetDemo"><i data-lucide="rotate-ccw"></i><span>Reset Demo</span></button>
+        </div>
+      </aside>
+
+      <main class="main-panel">
+        <header class="topbar">
+          <div class="search-box">
+            <i data-lucide="search"></i>
+            <input id="reservationSearch" type="search" placeholder="Search guest, email, phone, room, status, or channel" />
+          </div>
+          <div class="topbar-actions">
+            <button class="icon-button" type="button" aria-label="Export report" id="exportButton"><i data-lucide="download"></i></button>
+            <button class="icon-button" type="button" aria-label="Print arrival list" id="printButton"><i data-lucide="printer"></i></button>
+            <div class="user-chip">
+              <span>RE</span>
+              <div>
+                <strong>Reservation Executive</strong>
+                <small>Front Office synced</small>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <section class="page-head" id="dashboard">
+          <div>
+            <p class="eyebrow">Ready-to-launch hotel reservation workspace</p>
+            <h1>Manage bookings, confirmations, room inventory, guest messages, and front-office handoffs.</h1>
+          </div>
+          <button class="primary-button" type="button" id="newBookingTop"><i data-lucide="plus"></i><span>New Booking</span></button>
+        </section>
+
+        <section class="metric-grid" aria-label="Reservation metrics">
+          <article class="metric-card">
+            <div class="metric-icon revenue"><i data-lucide="calendar-days"></i></div>
+            <span>Bookings</span>
+            <strong id="bookingCount">0</strong>
+            <small class="positive" id="confirmedCount">0 confirmed</small>
+          </article>
+          <article class="metric-card">
+            <div class="metric-icon activation"><i data-lucide="bed"></i></div>
+            <span>Available rooms</span>
+            <strong id="availableRooms">0</strong>
+            <small id="roomSummary">Inventory loading</small>
+          </article>
+          <article class="metric-card">
+            <div class="metric-icon churn"><i data-lucide="mail-warning"></i></div>
+            <span>Pending emails</span>
+            <strong id="pendingEmailCount">0</strong>
+            <small class="warning">Send confirmations before arrival</small>
+          </article>
+          <article class="metric-card">
+            <div class="metric-icon support"><i data-lucide="indian-rupee"></i></div>
+            <span>Expected revenue</span>
+            <strong id="revenueValue">Rs 0</strong>
+            <small class="positive">Based on active reservations</small>
+          </article>
+        </section>
+
+        <section class="work-grid">
+          <article class="panel booking-panel" id="reservations">
+            <div class="panel-head">
+              <div>
+                <h2>Create reservation</h2>
+                <p>All entries save locally and update inventory instantly.</p>
+              </div>
+              <span class="badge">Auto ID + confirmation</span>
+            </div>
+            <form class="booking-form" id="bookingForm">
+              <label>Guest name<input name="guest" type="text" placeholder="e.g. Rohan Sharma" required /></label>
+              <label>Email<input name="email" type="email" placeholder="guest@email.com" required /></label>
+              <label>Phone<input name="phone" type="tel" placeholder="+91 98765 43210" required /></label>
+              <label>
+                Channel
+                <select name="channel">
+                  <option>Phone</option>
+                  <option>Email</option>
+                  <option>Online Travel Agent</option>
+                  <option>Website</option>
+                  <option>Walk-in</option>
+                </select>
+              </label>
+              <label>
+                Room type
+                <select name="roomType" id="roomTypeSelect">
+                  <option>Deluxe</option>
+                  <option>Executive</option>
+                  <option>Suite</option>
+                  <option>Family Room</option>
+                </select>
+              </label>
+              <label>Guests<input name="guests" type="number" min="1" value="2" required /></label>
+              <label>Check-in<input name="checkIn" type="date" required /></label>
+              <label>Check-out<input name="checkOut" type="date" required /></label>
+              <label>Rate per night<input name="rate" type="number" min="0" value="4500" required /></label>
+              <label>
+                Payment
+                <select name="payment">
+                  <option>Pay at hotel</option>
+                  <option>Advance paid</option>
+                  <option>Partial payment</option>
+                  <option>Pending verification</option>
+                </select>
+              </label>
+              <label>
+                Status
+                <select name="status">
+                  <option>Confirmed</option>
+                  <option>Pending</option>
+                </select>
+              </label>
+              <label>Source reference<input name="sourceRef" type="text" placeholder="OTA ID / email subject / call note" /></label>
+              <label class="wide">Notes for Front Office<textarea name="notes" placeholder="Arrival time, special requests, ID/payment note"></textarea></label>
+              <button class="primary-button wide" type="submit"><i data-lucide="calendar-plus"></i><span>Create Reservation</span></button>
+            </form>
+          </article>
+
+          <article class="panel handoff-panel">
+            <div class="panel-head">
+              <div>
+                <h2>Front Office handoff</h2>
+                <p>Same-day arrivals and important service notes.</p>
+              </div>
+            </div>
+            <div class="handoff-list" id="handoffList"></div>
+          </article>
+        </section>
+
+        <section class="panel table-panel">
+          <div class="panel-head">
+            <div>
+              <h2>Reservation records</h2>
+              <p>Confirm, cancel, send emails, copy details, and export reports.</p>
+            </div>
+            <button class="secondary-button" type="button" id="seedBooking"><i data-lucide="wand-sparkles"></i><span>Sample Booking</span></button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Booking</th>
+                  <th>Contact</th>
+                  <th>Stay</th>
+                  <th>Amount</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="reservationRows"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="work-grid lower">
+          <article class="panel rooms-panel" id="rooms">
+            <div class="panel-head">
+              <div>
+                <h2>Room inventory</h2>
+                <p>Edit totals and availability for live reservation control.</p>
+              </div>
+            </div>
+            <div class="room-grid" id="roomGrid"></div>
+          </article>
+
+          <article class="panel tasks-panel" id="tasks">
+            <div class="panel-head">
+              <div>
+                <h2>Daily checklist</h2>
+                <p>Operational tasks from the reservation executive PRD.</p>
+              </div>
+            </div>
+            <div class="task-list" id="taskList">
+              <label><input type="checkbox" data-task="channels" /> <span>Check phone, email, website, and OTA requests</span></label>
+              <label><input type="checkbox" data-task="availability" /> <span>Update room availability with Front Office</span></label>
+              <label><input type="checkbox" data-task="payments" /> <span>Confirm payment and guest contact details</span></label>
+              <label><input type="checkbox" data-task="handoff" /> <span>Send arrival list and special requests to Front Office</span></label>
+              <label><input type="checkbox" data-task="report" /> <span>Export end-of-day reservation report</span></label>
+            </div>
+          </article>
+        </section>
+
+        <section class="work-grid lower" id="notifications">
+          <article class="panel notification-panel">
+            <div class="panel-head">
+              <div>
+                <h2>Email notification center</h2>
+                <p>Generate confirmation, payment reminder, and cancellation emails.</p>
+              </div>
+            </div>
+            <div class="email-preview">
+              <label>
+                Template
+                <select id="emailTemplate">
+                  <option value="confirmation">Booking confirmation</option>
+                  <option value="payment">Payment reminder</option>
+                  <option value="prearrival">Pre-arrival message</option>
+                  <option value="cancelled">Cancellation notice</option>
+                </select>
+              </label>
+              <label>
+                Reservation
+                <select id="emailReservation"></select>
+              </label>
+              <label class="wide">Generated email<textarea id="emailBody" readonly></textarea></label>
+              <div class="button-row wide">
+                <button class="primary-button" type="button" id="sendEmail"><i data-lucide="send"></i><span>Open Email App</span></button>
+                <button class="secondary-button" type="button" id="copyEmail"><i data-lucide="copy"></i><span>Copy Email</span></button>
+              </div>
+            </div>
+          </article>
+
+          <article class="panel activity-panel">
+            <div class="panel-head">
+              <div>
+                <h2>Activity log</h2>
+                <p>Audit trail for booking changes and notifications.</p>
+              </div>
+            </div>
+            <div class="activity-list" id="activityList"></div>
+          </article>
+        </section>
+
+        <section class="panel settings-panel" id="settings">
+          <div class="panel-head">
+            <div>
+              <h2>Launch settings</h2>
+              <p>Configure hotel details, taxes, email defaults, and guest communication.</p>
+            </div>
+            <span class="badge">Saved automatically</span>
+          </div>
+          <form class="settings-form" id="settingsForm">
+            <label>Hotel name<input name="propertyName" type="text" /></label>
+            <label>Reservation email<input name="reservationEmail" type="email" /></label>
+            <label>Reservation phone<input name="reservationPhone" type="tel" /></label>
+            <label>Hotel address<input name="propertyAddress" type="text" /></label>
+            <label>Check-in time<input name="checkInTime" type="time" /></label>
+            <label>Check-out time<input name="checkOutTime" type="time" /></label>
+            <label>Tax percentage<input name="taxPercent" type="number" min="0" max="40" step="0.1" /></label>
+            <label>Response SLA minutes<input name="slaMinutes" type="number" min="5" max="120" /></label>
+            <label class="toggle-row">
+              <span><strong>Auto-generate confirmation</strong><small>Create email after each new booking</small></span>
+              <input name="autoEmail" type="checkbox" />
+            </label>
+            <label class="toggle-row">
+              <span><strong>Front Office alerts</strong><small>Add every new reservation to handoff queue</small></span>
+              <input name="frontOfficeAlerts" type="checkbox" />
+            </label>
+            <label class="wide">Email footer<textarea name="emailFooter"></textarea></label>
+            <button class="primary-button wide" type="submit"><i data-lucide="save"></i><span>Save Settings</span></button>
+          </form>
+        </section>
+      </main>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>
